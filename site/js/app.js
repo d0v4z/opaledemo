@@ -185,7 +185,7 @@
       es.forEach(function (e) {
         if (!e.isIntersecting) return; io2.unobserve(e.target);
         var el = e.target, to = +el.getAttribute("data-count"), suf = el.getAttribute("data-suf") || "", t0 = performance.now();
-        (function step(now) { var k = Math.min(1, (now - t0) / 1300), v = Math.round(to * (1 - Math.pow(1 - k, 3)));
+        (function step(now) { var k = Math.max(0, Math.min(1, (now - t0) / 1300)), v = Math.round(to * (1 - Math.pow(1 - k, 3)));
           el.textContent = v + suf; if (k < 1) requestAnimationFrame(step); })(t0);
       });
     }, { threshold: 0.6 });
@@ -361,7 +361,7 @@
   function paintOrder() {
     var box = $("#olines"); if (!box) return;
     box.innerHTML = cart.length ? cart.map(lineHTML).join("") :
-      '<div class="empty">' + t("Nothing here yet.", "بعد ما في شي.") + ' <a class="btn line" style="margin-top:14px" href="menu.html">' + t("Open the menu", "افتح المنيو") + "</a></div>";
+      '<div class="empty">' + t("Nothing here yet.", "بعد ما في شي.") + ' <a class="btn ghost" style="margin-top:14px" href="menu.html">' + t("Open the menu", "افتح المنيو") + "</a></div>";
     $$(".seg.branch button").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-v") === st.branch); });
     $$(".seg.mode button").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-v") === st.mode); });
     $$(".dl-only").forEach(function (el) { el.style.display = st.mode === "delivery" ? "" : "none"; });

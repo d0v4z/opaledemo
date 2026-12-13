@@ -87,7 +87,7 @@ def nav(active):
   <div class="checker sm"></div>
   <div class="mfoot">
     <a class="btn main" href="menu.html"{A("ابدأ طلبك")}>Start your order</a>
-    <button class="btn line lang" type="button">عربي</button>
+    <button class="btn ghost lang" type="button">عربي</button>
   </div>
 </div>
 """
@@ -102,7 +102,7 @@ def shell_bottom(wa=True):
   <footer>
     <div class="tot"><span{A("المجموع")}>Total</span><span>$0</span></div>
     <a class="btn main go" href="order.html"{A("كمّل عالطلب")}>Checkout</a>
-    <button class="btn line keep" type="button"{A("كمّل تسوّق")}>Keep browsing</button>
+    <button class="btn ghost keep" type="button"{A("كمّل تسوّق")}>Keep browsing</button>
   </footer>
 </aside>
 <div class="toast" role="status"><div><b></b><small></small></div><a href="#olines"{A("السلة")}>Cart</a></div>
@@ -165,7 +165,7 @@ def index():
         <p class="sub fade-up d1"{A("بريوش طري محشي دجاج مشوي، ستيك، سجق وقريدس. اطلب توصيل أو استلام من الكسليك ومار مخايل.")}>Soft brioche filled with grilled chicken, steak, sujuk and shrimp. Order delivery or pick up in Kaslik and Mar Mikhael.</p>
         <div class="ctas fade-up d2">
           <a class="btn main" href="menu.html"{A("ابدأ طلبك")}>Start your order</a>
-          <a class="btn line" href="#best"{A("الأكثر طلباً")}>Best sellers</a>
+          <a class="btn ghost" href="#best"{A("الأكثر طلباً")}>Best sellers</a>
         </div>
         <div class="proof fade-up d3">
           <span{A("<b>10K</b> عالإنستغرام")}><b>10K</b> on Instagram</span>
@@ -199,7 +199,7 @@ def index():
       <div class="railnav" data-rail="best-rail"><button type="button" data-dir="-1" aria-label="Previous">←</button><button type="button" data-dir="1" aria-label="Next">→</button></div>
     </div>
     <div class="rail rv" id="best-rail"></div>
-    <p class="center"><a class="btn line" href="menu.html"{A(f"شوف المنيو كلّو ({N_ITEMS} صنف)")}>See the full menu ({N_ITEMS} items)</a></p>
+    <p class="center"><a class="btn ghost" href="menu.html"{A(f"شوف المنيو كلّو ({N_ITEMS} صنف)")}>See the full menu ({N_ITEMS} items)</a></p>
   </div>
 </section>
 
@@ -270,8 +270,8 @@ def index():
           <div class="row">{CLOCK}<span{A("الاثنين للسبت ١٢ الظهر لـ " + ph("١ بالليل", "المنيو بيقول ١ أو ٢ بالليل") + " · الأحد ١٢ الظهر لـ ١٢ بالليل")}>Mon–Sat 12 PM to {ph("1 AM", "Bio says 1 or 2 AM")} · Sun 12 PM to 12 AM</span></div>
           <div class="acts">
             <a class="btn main" href="tel:{k["kaslik"]["tel"]}">{PHONE}<span{A("اتصل")}>Call</span></a>
-            <a class="btn line" data-wa="kaslik" href="#">{WA}<span>WhatsApp</span></a>
-            <a class="btn line" href="https://www.google.com/maps/search/?api=1&amp;query=OPALE%20Kaslik" target="_blank" rel="noopener"{A("الطريق")}>Directions</a>
+            <a class="btn ghost" data-wa="kaslik" href="#">{WA}<span>WhatsApp</span></a>
+            <a class="btn ghost" href="https://www.google.com/maps/search/?api=1&amp;query=OPALE%20Kaslik" target="_blank" rel="noopener"{A("الطريق")}>Directions</a>
           </div>
         </div>
       </article>
@@ -285,8 +285,8 @@ def index():
           <div class="row">{CLOCK}<span{A("الاثنين للسبت ١٢ الظهر لـ " + ph("١ بالليل", "المنيو بيقول ١ أو ٢ بالليل") + " · الأحد ١٢ الظهر لـ ١٢ بالليل")}>Mon–Sat 12 PM to {ph("1 AM", "Bio says 1 or 2 AM")} · Sun 12 PM to 12 AM</span></div>
           <div class="acts">
             <a class="btn main" href="tel:{k["mar"]["tel"]}">{PHONE}<span{A("اتصل")}>Call</span></a>
-            <a class="btn line" data-wa="mar" href="#">{WA}<span>WhatsApp</span></a>
-            <a class="btn line" href="https://www.google.com/maps/search/?api=1&amp;query=OPALE%20Mar%20Mikhael" target="_blank" rel="noopener"{A("الطريق")}>Directions</a>
+            <a class="btn ghost" data-wa="mar" href="#">{WA}<span>WhatsApp</span></a>
+            <a class="btn ghost" href="https://www.google.com/maps/search/?api=1&amp;query=OPALE%20Mar%20Mikhael" target="_blank" rel="noopener"{A("الطريق")}>Directions</a>
           </div>
         </div>
       </article>
