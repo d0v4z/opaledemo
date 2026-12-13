@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#1d5a39">
 <meta property="og:title" content="Order · OPALE">
 <meta property="og:description" content="Order OPALE brioche sandwiches for delivery or pickup in Kaslik and Mar Mikhael. Cash on delivery.">
-<meta property="og:image" content="img/og.jpg">
+<meta property="og:image" content="https://opaledemo.vercel.app/img/og.jpg">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
@@ -27,7 +27,7 @@
   </div>
 </header>
 <div class="mob" aria-label="Site menu">
-  <a class="big" href="index.html"><span data-ar="الرئيسية">Home</span><small>01</small></a><a class="big" href="menu.html"><span data-ar="المنيو">Menu</span><small>02</small></a><a class="big" href="order.html"><span data-ar="اطلب">Order</span><small>03</small></a><a class="big" href="index.html#visit"><span data-ar="زورونا">Visit us</span><small>04</small></a>
+  <a class="big" href="index.html"><span data-ar="الرئيسية">Home</span><small>01</small></a><a class="big" href="menu.html"><span data-ar="المنيو">Menu</span><small>02</small></a><a class="big" href="order.html"><span data-ar="اطلب">Order</span><small>03</small></a><a class="big" href="index.html#visit"><span data-ar="زورونا">Visit us</span><small>04</small></a><a class="big" href="inhousemenu.html"><span data-ar="منيو الطاولة">Table menu</span><small>05</small></a>
   <div class="checker sm"></div>
   <div class="mfoot">
     <a class="btn main" href="menu.html" data-ar="ابدأ طلبك">Start your order</a>
@@ -70,6 +70,7 @@
     <div class="sumrow"><span data-ar="المجموع الفرعي">Subtotal</span><span id="osub">$0</span></div>
     <div class="sumrow"><span data-ar="التوصيل">Delivery</span><span id="odel"></span></div>
     <div class="sumrow t"><span data-ar="المجموع">Total</span><span id="otot">$0</span></div>
+    <p class="lv-del" data-lv-delivery hidden></p>
     <div class="cod" data-ar="💵 الدفع كاش عند الاستلام. الفرع بيأكدلك كلفة ووقت &lt;span class=&quot;ph&quot; title=&quot;To confirm with OPALE&quot;&gt;التوصيل&lt;/span&gt; عالواتساب.">💵 Cash on delivery. The branch confirms the <span class="ph" title="To confirm with OPALE">delivery fee and time</span> on WhatsApp.</div>
     <a class="btn main sendbtn" id="send" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.9 2 7L3 29l6.4-2c2 1.1 4.3 1.7 6.6 1.7 7.2 0 13-5.7 13-12.8S23.2 3 16 3zm0 23.3c-2.1 0-4.2-.6-6-1.7l-.4-.3-3.8 1.2 1.2-3.7-.3-.4a10.4 10.4 0 0 1-1.6-5.6C5.1 10 10 5.3 16 5.3S26.9 10 26.9 15.9 22 26.3 16 26.3zm5.9-7.8c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2l-1 1.2c-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6.3-.5c.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.7s1.2 3.2 1.4 3.4c.2.2 2.4 3.6 5.8 5 2.8 1.1 3.4.9 4 .8.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4z"/></svg><span data-ar="ابعت الطلب عالواتساب">Send order on WhatsApp</span></a>
     <p class="err"></p>
@@ -82,7 +83,7 @@
   <div class="wrap">
     <div class="cols">
       <div><a class="logo" href="index.html"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20 31c-3.2-3.4-4.8-7.3-4.8-11.6 0-3.6 1.6-7 4.8-10 3.2 3 4.8 6.4 4.8 10 0 4.3-1.6 8.2-4.8 11.6z"/><path d="M18.6 30.6c-4.6-.4-8.4-2.4-10.6-6.1 1.6-1.2 3.6-1.9 5.8-2"/><path d="M21.4 30.6c4.6-.4 8.4-2.4 10.6-6.1-1.6-1.2-3.6-1.9-5.8-2"/><path d="M9 33h22"/></svg><b>OPALE</b></a><p style="margin-top:10px" data-ar="سندويشات بريوش بالكسليك ومار مخايل">Brioche sandwiches in Kaslik and Mar Mikhael.</p></div>
-      <div><b data-ar="اطلب">Order</b><br><a href="menu.html" data-ar="المنيو">Menu</a> · <a href="order.html" data-ar="السلة">Checkout</a></div>
+      <div><b data-ar="اطلب">Order</b><br><a href="menu.html" data-ar="المنيو">Menu</a> · <a href="order.html" data-ar="السلة">Checkout</a> · <a href="inhousemenu.html" data-ar="منيو الطاولة">Table menu</a></div>
       <div><b data-ar="اتصل">Call</b><br><span data-ar="الكسليك">Kaslik</span> <a href="tel:+96170484188">70 484 188</a><br><span data-ar="مار مخايل">Mar Mikhael</span> <a href="tel:+96178768201">78 768 201</a></div>
       <div><b data-ar="تابعونا">Follow</b><br><a href="https://www.instagram.com/opale._lb/" target="_blank" rel="noopener">@opale._lb</a></div>
     </div>
@@ -111,6 +112,7 @@
   </div>
 </div>
 <script src="js/data.js"></script>
+<script src="js/live.js" data-site="opale"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

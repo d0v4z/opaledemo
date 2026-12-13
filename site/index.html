@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#1d5a39">
 <meta property="og:title" content="OPALE · Brioche sandwiches in Kaslik & Mar Mikhael">
 <meta property="og:description" content="OPALE bakes its own brioche and fills it with grilled chicken, steak, sujuk and shrimp. Order delivery or pickup in Kaslik and Mar Mikhael, Lebanon.">
-<meta property="og:image" content="img/og.jpg">
+<meta property="og:image" content="https://opaledemo.vercel.app/img/og.jpg">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
@@ -27,7 +27,7 @@
   </div>
 </header>
 <div class="mob" aria-label="Site menu">
-  <a class="big" href="index.html"><span data-ar="الرئيسية">Home</span><small>01</small></a><a class="big" href="menu.html"><span data-ar="المنيو">Menu</span><small>02</small></a><a class="big" href="order.html"><span data-ar="اطلب">Order</span><small>03</small></a><a class="big" href="index.html#visit"><span data-ar="زورونا">Visit us</span><small>04</small></a>
+  <a class="big" href="index.html"><span data-ar="الرئيسية">Home</span><small>01</small></a><a class="big" href="menu.html"><span data-ar="المنيو">Menu</span><small>02</small></a><a class="big" href="order.html"><span data-ar="اطلب">Order</span><small>03</small></a><a class="big" href="index.html#visit"><span data-ar="زورونا">Visit us</span><small>04</small></a><a class="big" href="inhousemenu.html"><span data-ar="منيو الطاولة">Table menu</span><small>05</small></a>
   <div class="checker sm"></div>
   <div class="mfoot">
     <a class="btn main" href="menu.html" data-ar="ابدأ طلبك">Start your order</a>
@@ -35,10 +35,12 @@
   </div>
 </div>
 
+<div class="lv-closed" data-lv-closed hidden></div>
 <section class="intro" aria-label="Welcome">
   <div class="stage">
     <div class="hero">
       <div>
+        <div class="lv-annc" data-lv-annc hidden></div>
         <span class="eyebrow fade-up"><i></i><span data-ar="الكسليك · مار مخايل">Kaslik · Mar Mikhael</span></span>
         <h1>
           <span class="ln"><span data-ar="سندويشات بريوش">Brioche sandwiches,</span></span>
@@ -55,6 +57,7 @@
           <span data-ar="&lt;b&gt;فرعين&lt;/b&gt;"><b>2</b> branches</span>
           <span data-ar="مفتوح لل&lt;b&gt;١ بالليل&lt;/b&gt;">Open till <b>1 AM</b></span>
         </div>
+        <p class="risk fade-up d3" data-ar="💵 الدفع عند الاستلام · توصيل أو استلام من الفرعين">💵 Cash on delivery · Delivery or pickup from both branches</p>
       </div>
       <div class="plate">
         <div class="disc"></div><div class="ring"></div>
@@ -103,7 +106,15 @@
   </div>
 </section>
 
-<section class="sec tight">
+<section class="sec tight lv-offers" data-lv-offers hidden>
+  <div class="wrap">
+    <span class="kicker" data-ar="عروض">Offers</span>
+    <h2 class="big" data-ar="عروض هلّق">Deals running now</h2>
+    <div class="lv-list" data-lv-list></div>
+  </div>
+</section>
+
+<section class="sec tight" data-lv-fallback>
   <div class="wrap">
     <div class="plan rv">
       <div class="txt">
@@ -193,7 +204,7 @@
   <div class="wrap">
     <div class="cols">
       <div><a class="logo" href="index.html"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20 31c-3.2-3.4-4.8-7.3-4.8-11.6 0-3.6 1.6-7 4.8-10 3.2 3 4.8 6.4 4.8 10 0 4.3-1.6 8.2-4.8 11.6z"/><path d="M18.6 30.6c-4.6-.4-8.4-2.4-10.6-6.1 1.6-1.2 3.6-1.9 5.8-2"/><path d="M21.4 30.6c4.6-.4 8.4-2.4 10.6-6.1-1.6-1.2-3.6-1.9-5.8-2"/><path d="M9 33h22"/></svg><b>OPALE</b></a><p style="margin-top:10px" data-ar="سندويشات بريوش بالكسليك ومار مخايل">Brioche sandwiches in Kaslik and Mar Mikhael.</p></div>
-      <div><b data-ar="اطلب">Order</b><br><a href="menu.html" data-ar="المنيو">Menu</a> · <a href="order.html" data-ar="السلة">Checkout</a></div>
+      <div><b data-ar="اطلب">Order</b><br><a href="menu.html" data-ar="المنيو">Menu</a> · <a href="order.html" data-ar="السلة">Checkout</a> · <a href="inhousemenu.html" data-ar="منيو الطاولة">Table menu</a></div>
       <div><b data-ar="اتصل">Call</b><br><span data-ar="الكسليك">Kaslik</span> <a href="tel:+96170484188">70 484 188</a><br><span data-ar="مار مخايل">Mar Mikhael</span> <a href="tel:+96178768201">78 768 201</a></div>
       <div><b data-ar="تابعونا">Follow</b><br><a href="https://www.instagram.com/opale._lb/" target="_blank" rel="noopener">@opale._lb</a></div>
     </div>
@@ -222,6 +233,7 @@
   </div>
 </div>
 <script src="js/data.js"></script>
+<script src="js/live.js" data-site="opale"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

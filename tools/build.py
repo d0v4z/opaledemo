@@ -52,7 +52,7 @@ def head(title, desc, page):
 <meta name="theme-color" content="#1d5a39">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
-<meta property="og:image" content="img/og.jpg">
+<meta property="og:image" content="https://opaledemo.vercel.app/img/og.jpg">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
@@ -66,13 +66,14 @@ def head(title, desc, page):
 
 NAV_LINKS = [("index.html", "Home", "الرئيسية"), ("menu.html", "Menu", "المنيو"),
              ("order.html", "Order", "اطلب"), ("index.html#visit", "Visit us", "زورونا")]
+MOB_LINKS = NAV_LINKS + [("inhousemenu.html", "Table menu", "منيو الطاولة")]
 
 
 def nav(active):
     links = "".join(
         f'<a href="{h}"{" class=on" if h == active else ""}{A(ar)}>{en}</a>' for h, en, ar in NAV_LINKS)
     mob = "".join(
-        f'<a class="big" href="{h}"><span{A(ar)}>{en}</span><small>0{i + 1}</small></a>' for i, (h, en, ar) in enumerate(NAV_LINKS))
+        f'<a class="big" href="{h}"><span{A(ar)}>{en}</span><small>0{i + 1}</small></a>' for i, (h, en, ar) in enumerate(MOB_LINKS))
     return f"""<header class="nav">
   <div class="wrap">
     <a class="logo" href="index.html" aria-label="OPALE home">{LOGO}<b>OPALE</b></a>
@@ -126,7 +127,7 @@ def footer():
   <div class="wrap">
     <div class="cols">
       <div><a class="logo" href="index.html">{LOGO}<b>OPALE</b></a><p style="margin-top:10px"{A("سندويشات بريوش بالكسليك ومار مخايل")}>Brioche sandwiches in Kaslik and Mar Mikhael.</p></div>
-      <div><b{A("اطلب")}>Order</b><br><a href="menu.html"{A("المنيو")}>Menu</a> · <a href="order.html"{A("السلة")}>Checkout</a></div>
+      <div><b{A("اطلب")}>Order</b><br><a href="menu.html"{A("المنيو")}>Menu</a> · <a href="order.html"{A("السلة")}>Checkout</a> · <a href="inhousemenu.html"{A("منيو الطاولة")}>Table menu</a></div>
       <div><b{A("اتصل")}>Call</b><br><span{A("الكسليك")}>Kaslik</span> <a href="tel:{D["phones"]["kaslik"]["tel"]}">{D["phones"]["kaslik"]["show"]}</a><br><span{A("مار مخايل")}>Mar Mikhael</span> <a href="tel:{D["phones"]["mar"]["tel"]}">{D["phones"]["mar"]["show"]}</a></div>
       <div><b{A("تابعونا")}>Follow</b><br><a href="https://www.instagram.com/opale._lb/" target="_blank" rel="noopener">@opale._lb</a></div>
     </div>
@@ -136,7 +137,7 @@ def footer():
 """
 
 
-SCRIPTS = '<script src="js/data.js"></script>\n<script src="js/app.js"></script>\n</body>\n</html>\n'
+SCRIPTS = '<script src="js/data.js"></script>\n<script src="js/live.js" data-site="opale"></script>\n<script src="js/app.js"></script>\n</body>\n</html>\n'
 
 
 # ---------------------------------------------------------------- home
@@ -152,10 +153,12 @@ def index():
     return head("OPALE · Brioche sandwiches in Kaslik & Mar Mikhael",
                 "OPALE bakes its own brioche and fills it with grilled chicken, steak, sujuk and shrimp. Order delivery or pickup in Kaslik and Mar Mikhael, Lebanon.",
                 "home") + nav("index.html") + f"""
+<div class="lv-closed" data-lv-closed hidden></div>
 <section class="intro" aria-label="Welcome">
   <div class="stage">
     <div class="hero">
       <div>
+        <div class="lv-annc" data-lv-annc hidden></div>
         <span class="eyebrow fade-up"><i></i><span{A("الكسليك · مار مخايل")}>Kaslik · Mar Mikhael</span></span>
         <h1>
           <span class="ln"><span{A("سندويشات بريوش")}>Brioche sandwiches,</span></span>
@@ -172,6 +175,7 @@ def index():
           <span{A("<b>فرعين</b>")}><b>2</b> branches</span>
           <span{A("مفتوح لل<b>١ بالليل</b>")}>Open till <b>1 AM</b></span>
         </div>
+        <p class="risk fade-up d3"{A("💵 الدفع عند الاستلام · توصيل أو استلام من الفرعين")}>💵 Cash on delivery · Delivery or pickup from both branches</p>
       </div>
       <div class="plate">
         <div class="disc"></div><div class="ring"></div>
@@ -220,7 +224,15 @@ def index():
   </div>
 </section>
 
-<section class="sec tight">
+<section class="sec tight lv-offers" data-lv-offers hidden>
+  <div class="wrap">
+    <span class="kicker"{A("عروض")}>Offers</span>
+    <h2 class="big"{A("عروض هلّق")}>Deals running now</h2>
+    <div class="lv-list" data-lv-list></div>
+  </div>
+</section>
+
+<section class="sec tight" data-lv-fallback>
   <div class="wrap">
     <div class="plan rv">
       <div class="txt">
@@ -373,6 +385,7 @@ def order():
     <div class="sumrow"><span{A("المجموع الفرعي")}>Subtotal</span><span id="osub">$0</span></div>
     <div class="sumrow"><span{A("التوصيل")}>Delivery</span><span id="odel"></span></div>
     <div class="sumrow t"><span{A("المجموع")}>Total</span><span id="otot">$0</span></div>
+    <p class="lv-del" data-lv-delivery hidden></p>
     <div class="cod"{A("💵 الدفع كاش عند الاستلام. الفرع بيأكدلك كلفة ووقت " + ph("التوصيل") + " عالواتساب.")}>💵 Cash on delivery. The branch confirms the {ph("delivery fee and time")} on WhatsApp.</div>
     <a class="btn main sendbtn" id="send" href="#" target="_blank" rel="noopener">{WA}<span{A("ابعت الطلب عالواتساب")}>Send order on WhatsApp</span></a>
     <p class="err"></p>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#ffffff">
+<title>Admin · OPALE</title>
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="/js/data.js"></script>
+<script>
+/* OPALE admin settings. seed() turns the menu in js/data.js into the admin format the first time. */
+window.ADMIN = {
+  site: 'opale', name: 'OPALE', color: '#1d5a39', logo: '/img/favicon.svg', base: '/', siteUrl: '/',
+  badges: [['', 'None'], ['dine', 'Dine-in only'], ['new', 'New']],
+  seed: function () {
+    var O = window.OPALE, img = function (s) { return s ? 'img/' + s + '.webp' : ''; };
+    return {
+      cats: O.cats.map(function (c) { return { id: c.id, en: c.en, ar: c.ar }; }),
+      menu: O.items.map(function (i) {
+        return { id: i.id, cat: i.cat, name: { en: i.en[0], ar: i.ar[0] }, desc: { en: i.en[1] || '', ar: i.ar[1] || '' },
+          price: i.s != null ? null : i.p, opts: i.s != null ? [{ en: 'Small', ar: 'صغير', price: i.s }, { en: 'Large', ar: 'كبير', price: i.l }] : null,
+          img: img(i.img), badge: i.dine ? 'dine' : '', best: !!i.best, hidden: false, soldout: false };
+      }),
+      offers: [{ id: 'plan26', title: { en: 'Dinner for two', ar: 'عشا لشخصين' }, text: { en: '2 small sandwiches, sweet potato, fries and homemade halloumi sticks. Dine-in & delivery.', ar: 'سندويشتين صغار، بطاطا حلوة، بطاطا مقلية وأصابع حلوم من صنعنا. بالمطعم والتوصيل.' },
+        price: 26, old: null, img: 'img/ig-offer-tray.webp', item: '', active: true, ends: '' }],
+      info: { insta: 'opale._lb', announce: { on: false, en: '', ar: '' }, closed: { on: false, en: 'We’re closed today. See you tomorrow!', ar: 'مسكّرين اليوم. منشوفكن بكرا!' }, delivery: { en: '', ar: '' },
+        branches: [{ id: 'kaslik', name: { en: 'Kaslik', ar: 'الكسليك' }, phone: O.phones.kaslik.show }, { id: 'mar', name: { en: 'Mar Mikhael', ar: 'مار مخايل' }, phone: O.phones.mar.show }] }
+    };
+  }
+};
+</script>
+<script src="/admin/admin.js"></script>
+</body>
+</html>

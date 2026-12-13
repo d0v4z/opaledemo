@@ -6,10 +6,25 @@
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
-  var byId = {}; D.items.forEach(function (it) { byId[it.id] = it; });
-  byId.plan26 = { id: "plan26", cat: "plan", img: "ig-offer-tray", p: 26,
+  /* sizes: the built-in menu uses s/l, the admin panel saves a list of options; both become it.opts */
+  var byId = {};
+  function indexItems() {
+    byId = {};
+    D.items.forEach(function (it) {
+      if (it.s != null && !it.opts) it.opts = [{ en: "Small", ar: "صغير", price: it.s, sweet: 1 }, { en: "Large", ar: "كبير", price: it.l }];
+      byId[it.id] = it;
+    });
+    byId.plan26 = PLAN;
+    (window.LIVE && window.LIVE.offers || []).forEach(function (o) {
+      if (o.price == null || o.price === "") return;
+      byId["offer-" + o.id] = { id: "offer-" + o.id, cat: "offer", img: /^img\/(.+)\.webp$/.test(o.img || "") ? o.img.slice(4, -5) : (o.img || ""), p: +o.price,
+        en: [o.title.en, o.text.en || ""], ar: [o.title.ar || o.title.en, o.text.ar || o.text.en || ""] };
+    });
+  }
+  var PLAN = { id: "plan26", cat: "plan", img: "ig-offer-tray", p: 26,
     en: ["$26 Plan for Two", "2 small sandwiches, sweet potato, fries, halloumi sticks"],
     ar: ["عرض الشخصين ب٢٦$", "سندويشتين صغار، بطاطا حلوة، بطاطا مقلية، أصابع حلوم"] };
+  indexItems();
 
   /* ---------- language ---------- */
   var lang = "en";
@@ -41,9 +56,17 @@
   var money = function (n) { return "$" + (Math.round(n * 100) / 100).toFixed(n % 1 ? 2 : 0).replace(/\.50$/, ".5"); };
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
   function name(it) { return it[lang][0]; }
-  function sizeName(sz) { return sz === "s" ? t("Small + sweet potato", "صغير + بطاطا حلوة") : sz === "l" ? t("Large", "كبير") : ""; }
-  function priceOf(it, sz) { return sz === "s" ? it.s : sz === "l" ? it.l : it.p; }
-  function imgSrc(it, thumb) { return it.img ? "img/" + (thumb ? "t-" : "") + it.img + ".webp" : ""; }
+  function optIdx(sz) { return sz === "s" ? 0 : sz === "l" ? 1 : sz === "" || sz == null ? -1 : +sz; }
+  function szKey(i) { return i === 0 ? "s" : i === 1 ? "l" : String(i); }
+  function optOf(it, sz) { var i = optIdx(sz); return it && it.opts && i >= 0 ? it.opts[i] : null; }
+  function sizeName(sz, it) {
+    var o = optOf(it, sz);
+    if (o) return o.sweet ? t("Small + sweet potato", "صغير + بطاطا حلوة") : o[lang] || o.en;
+    return sz === "s" ? t("Small + sweet potato", "صغير + بطاطا حلوة") : sz === "l" ? t("Large", "كبير") : "";
+  }
+  function sizeEn(sz, it) { var o = optOf(it, sz); return o ? o.en : sz === "s" ? "Small" : sz === "l" ? "Large" : ""; }
+  function priceOf(it, sz) { var o = optOf(it, sz); var v = o ? o.price : it.p; return v == null ? 0 : +v; }
+  function imgSrc(it, thumb) { return !it.img ? "" : /^(https?:|data:)/.test(it.img) ? it.img : "img/" + (thumb ? "t-" : "") + it.img + ".webp"; }
 
   /* ---------- open now (Beirut) ---------- */
   function beirutNow() {
@@ -53,6 +76,7 @@
   }
   /* Bio: Mon-Sat 12PM-1AM/2AM, Sun 12PM-12AM. We use 1 AM as the safe close. */
   function isOpen() {
+    if (D.closedToday) return false;
     var n = beirutNow(), prev = { Mon: "Sun", Tue: "Mon", Wed: "Tue", Thu: "Wed", Fri: "Thu", Sat: "Fri", Sun: "Sat" }[n.d];
     if (n.m >= 720) return true;
     if (n.m < 60 && prev !== "Sun") return true;
@@ -62,7 +86,7 @@
     var open = isOpen();
     $$(".open").forEach(function (el) {
       el.classList.toggle("closed", !open);
-      el.textContent = open ? t("Open now", "مفتوح هلّق") : t("Closed, opens at 12 PM", "مسكّر، منفتح الساعة ١٢ الظهر");
+      el.textContent = open ? t("Open now", "مفتوح هلّق") : D.closedToday ? t("Closed today", "مسكّرين اليوم") : t("Closed, opens at 12 PM", "مسكّر، منفتح الساعة ١٢ الظهر");
     });
   }
 
@@ -73,7 +97,8 @@
   function count() { return cart.reduce(function (a, l) { return a + l.q; }, 0); }
   function total() { return cart.reduce(function (a, l) { return a + priceOf(byId[l.id], l.sz) * l.q; }, 0); }
   function add(id, sz) {
-    var it = byId[id]; if (!it) return;
+    var it = byId[id]; if (!it || it.soldout) return;
+    if (it.opts && !optOf(it, sz)) return;
     var ln = cart.filter(function (l) { return l.id === id && l.sz === (sz || ""); })[0];
     if (ln) ln.q++; else cart.push({ id: id, sz: sz || "", q: 1 });
     save();
@@ -86,7 +111,7 @@
   function lineHTML(l, i) {
     var it = byId[l.id], src = imgSrc(it, true);
     return '<div class="line">' + (src ? '<img src="' + src + '" alt="">' : '<span class="ni checker sm"></span>') +
-      "<div><b>" + esc(name(it)) + "</b><small>" + esc(sizeName(l.sz)) + "</small>" +
+      "<div><b>" + esc(name(it)) + "</b><small>" + esc(sizeName(l.sz, it)) + "</small>" +
       '<div class="qty"><button data-q="' + i + '" data-d="-1" aria-label="-">−</button><span>' + l.q + '</span><button data-q="' + i + '" data-d="1" aria-label="+">+</button></div></div>' +
       '<span class="lp">' + money(priceOf(it, l.sz) * l.q) + "</span></div>";
   }
@@ -109,7 +134,14 @@
     }
     document.dispatchEvent(new Event("opale:cart"));
   }
+  function track(ev, data) {
+    try { (window.dataLayer = window.dataLayer || []).push(Object.assign({ event: ev }, data || {})); } catch (x) {}
+    try { if (window.clarity) window.clarity("event", ev); } catch (x) {}
+  }
   document.addEventListener("click", function (e) {
+    var tr = e.target.closest("[data-wa],[data-add],a[href^='tel:'],#send");
+    if (tr) track(tr.id === "send" ? "order_sent" : tr.hasAttribute("data-add") ? "add_to_cart" : tr.hasAttribute("data-wa") ? "whatsapp_click" : "call_click",
+      { item: tr.getAttribute("data-add") || tr.getAttribute("data-wa") || "" });
     var q = e.target.closest("[data-q]");
     if (q) { setQ(+q.getAttribute("data-q"), +q.getAttribute("data-d")); return; }
     var a = e.target.closest("[data-add]");
@@ -120,7 +152,7 @@
   function openDrawer(it, sz) {
     if (!drawer) return;
     var ad = $(".added", drawer);
-    if (it) { ad.style.display = ""; ad.textContent = t("Added: ", "انضاف: ") + name(it) + (sz ? " · " + sizeName(sz) : ""); }
+    if (it) { ad.style.display = ""; ad.textContent = t("Added: ", "انضاف: ") + name(it) + (sz ? " · " + sizeName(sz, it) : ""); }
     else ad.style.display = "none";
     drawer.classList.add("on"); scrim.classList.add("on"); drawer.setAttribute("aria-hidden", "false");
   }
@@ -252,17 +284,25 @@
     var src = imgSrc(it, true), d = it[lang][1];
     var top = src ? '<div class="ph-img"><img loading="lazy" src="' + src + '" alt="' + esc(name(it)) + '"></div>' :
       '<div class="ph-img"><span class="checker"></span><b>OPALE</b></div>';
-    var bottom;
-    if (it.s) {
-      bottom = '<div class="sizes">' +
-        '<button class="sz" data-add="' + it.id + '" data-sz="s"><span><small>' + t("Small", "صغير") + "</small><b>" + money(it.s) + '</b></span><span class="plus">+</span></button>' +
-        '<button class="sz" data-add="' + it.id + '" data-sz="l"><span><small>' + t("Large", "كبير") + "</small><b>" + money(it.l) + '</b></span><span class="plus">+</span></button></div>';
+    var bottom, ask = t("Price on WhatsApp", "السعر عالواتساب");
+    if (it.soldout) {
+      var pr0 = it.opts ? it.opts.map(function (o) { return o.price == null ? "" : money(o.price); }).filter(Boolean).join(" / ") : it.p == null ? "" : money(it.p);
+      bottom = '<div class="one"><b>' + pr0 + '</b><span class="dine so">' + t("Sold out", "خلصت") + "</span></div>";
+    } else if (it.opts) {
+      bottom = '<div class="sizes' + (it.opts.length > 2 ? " many" : "") + '">' + it.opts.map(function (o, i) {
+        return o.price == null ? '<span class="sz ask"><span><small>' + esc(o[lang] || o.en) + "</small><b>" + ask + "</b></span></span>" :
+          '<button class="sz" data-add="' + it.id + '" data-sz="' + szKey(i) + '"><span><small>' + esc(o[lang] || o.en) + "</small><b>" + money(o.price) + '</b></span><span class="plus">+</span></button>';
+      }).join("") + "</div>";
+    } else if (it.p == null) {
+      bottom = '<div class="one"><b class="ask">' + ask + "</b></div>";
     } else if (it.dine) {
       bottom = '<div class="one"><b>' + money(it.p) + '</b><span class="dine">' + t("Dine-in only", "بالمطعم فقط") + "</span></div>";
     } else {
       bottom = '<div class="one"><b>' + money(it.p) + '</b><button class="add" data-add="' + it.id + '">' + t("Add", "زيد") + " +</button></div>";
     }
-    return '<article class="card' + (src ? "" : " noimg") + '">' + top + "<h3>" + esc(name(it)) + "</h3>" + (d ? "<p>" + esc(d) + "</p>" : "<p>&nbsp;</p>") + bottom + "</article>";
+    var badge = it.isNew ? '<span class="nbadge">' + t("New", "جديد") + "</span>" : "";
+    top = top.replace('<div class="ph-img">', '<div class="ph-img">' + badge);
+    return '<article class="card' + (src ? "" : " noimg") + (it.soldout ? " so" : "") + '">' + top + "<h3>" + esc(name(it)) + "</h3>" + (d ? "<p>" + esc(d) + "</p>" : "<p>&nbsp;</p>") + bottom + "</article>";
   }
   function renderBest() {
     var rail = $("#best-rail"); if (!rail) return;
@@ -271,8 +311,9 @@
   function renderMenu() {
     var box = $("#menu"); if (!box) return;
     var tabs = $(".tabs .wrap");
-    tabs.innerHTML = D.cats.map(function (c) { return '<a href="#' + c.id + '">' + c[lang] + "</a>"; }).join("");
-    box.innerHTML = D.cats.map(function (c) {
+    var cats = D.cats.filter(function (c) { return D.items.some(function (i) { return i.cat === c.id; }); });
+    tabs.innerHTML = cats.map(function (c) { return '<a href="#' + c.id + '">' + c[lang] + "</a>"; }).join("");
+    box.innerHTML = cats.map(function (c) {
       var items = D.items.filter(function (i) { return i.cat === c.id; });
       var note = c.id === "brioche" ? t("Small comes with sweet potato on the side. Large means a bigger sandwich.", "الصغير بيجي مع بطاطا حلوة عالجنب. الكبير يعني سندويش أكبر.") :
         c.id === "sweets" ? t("Our 5 brioche desserts are served dine-in only, in Kaslik and Mar Mikhael.", "حلويات البريوش الخمسة بالمطعم فقط، بالكسليك ومار مخايل.") : "";
@@ -302,13 +343,16 @@
     var box = $("#ih"); if (!box) return;
     var m = /[?&]t=(\d{1,3})/.exec(location.search), tb = $(".tbl");
     if (tb) { if (m) { tb.textContent = t("Table ", "طاولة ") + m[1]; tb.style.display = ""; } else tb.style.display = "none"; }
-    box.innerHTML = D.cats.map(function (c) {
+    box.innerHTML = D.cats.filter(function (c) { return D.items.some(function (i) { return i.cat === c.id; }); }).map(function (c) {
       var items = D.items.filter(function (i) { return i.cat === c.id; });
       var note = c.id === "brioche" ? t("Small comes with sweet potato on the side · Large is a bigger sandwich", "الصغير مع بطاطا حلوة · الكبير سندويش أكبر") : "";
       return '<div class="cat"><h2>' + c[lang] + "</h2>" + (note ? '<p class="note">' + note + "</p>" : "") + items.map(function (it) {
         var src = imgSrc(it, true);
-        var pr = it.s ? money(it.s) + "<small> / " + money(it.l) + "</small><small>" + t("S / L", "ص / ك") + "</small>" : money(it.p);
-        return '<div class="it">' + (src ? '<img loading="lazy" src="' + src + '" alt="">' : '<span class="ni checker sm"></span>') +
+        var pp = function (v) { return v == null ? "—" : money(v); };
+        var pr = it.opts ? (it.opts.length === 2 && it.s != null ? pp(it.opts[0].price) + "<small> / " + pp(it.opts[1].price) + "</small><small>" + t("S / L", "ص / ك") + "</small>" :
+          it.opts.map(function (o) { return "<small>" + esc(o[lang] || o.en) + "</small> " + pp(o.price); }).join("<br>")) : pp(it.p);
+        if (it.soldout) pr += "<small>" + t("Sold out", "خلصت") + "</small>";
+        return '<div class="it' + (it.soldout ? " so" : "") + '">' + (src ? '<img loading="lazy" src="' + src + '" alt="">' : '<span class="ni checker sm"></span>') +
           "<div><b>" + esc(name(it)) + "</b>" + (it[lang][1] ? "<small>" + esc(it[lang][1]) + "</small>" : "") + '</div><div class="pr">' + pr + "</div></div>";
       }).join("") + "</div>";
     }).join("");
@@ -350,7 +394,7 @@
   function buildMsg() {
     if (missing().length) return "";
     var br = st.branch === "kaslik" ? "Kaslik (Ô-Park)" : "Mar Mikhael";
-    var lines = cart.map(function (l) { var it = byId[l.id]; return "• " + l.q + "× " + it.en[0] + (l.sz ? " (" + (l.sz === "s" ? "Small" : "Large") + ")" : "") + " = " + money(priceOf(it, l.sz) * l.q); });
+    var lines = cart.map(function (l) { var it = byId[l.id]; var pr = priceOf(it, l.sz); return "• " + l.q + "× " + it.en[0] + (l.sz ? " (" + sizeEn(l.sz, it) + ")" : "") + (pr ? " = " + money(pr * l.q) : ""); });
     var out = ["New order from the website 🍞", "Branch: " + br, "Type: " + (st.mode === "delivery" ? "Delivery" : "Pickup"), ""].concat(lines,
       ["", "Total: " + money(total()) + (st.mode === "delivery" ? " + delivery" : ""), "", "Name: " + val("fname"), "Phone: " + val("fphone")]);
     if (st.mode === "delivery") out.push("Area: " + val("farea"), "Address: " + val("faddr"));
@@ -374,8 +418,29 @@
     $(".preview").textContent = buildMsg() || t("Fill in your details to see the message.", "عبّي معلوماتك لتشوف الرسالة.");
   }
 
+  /* ---------- live data from the admin panel ---------- */
+  if (window.LIVE) window.LIVE.offerBtn = function (o) {
+    if (o.price == null || o.price === "") return '<a class="lv-wa" data-wa="kaslik" href="#">' + t("Order on WhatsApp", "اطلب عالواتساب") + "</a>";
+    return '<button class="btn cream sm" type="button" data-add="offer-' + esc(o.id) + '">' + t("Add", "زيد") + " · " + money(o.price) + "</button>";
+  };
+  window.addEventListener("lv:data", function () {
+    indexItems();
+    cart = cart.filter(function (l) { return byId[l.id] && (!byId[l.id].opts || optOf(byId[l.id], l.sz)); });
+    try { localStorage.setItem(KEY, JSON.stringify(cart)); } catch (e) {}
+    rerender(); if (window.LIVE) window.LIVE.paint(); paintWa();
+  });
+  document.addEventListener("opale:lang", function () { if (window.LIVE) { indexItems(); window.LIVE.paint(); paintWa(); } });
+
   /* ---------- boot ---------- */
-  function rerender() { renderBest(); renderMenu(); renderInhouse(); paintCart(); paintOpen(); paintWa(); }
+  function paintPhones() {
+    $$("a[href^='tel:']").forEach(function (a) {
+      var br = /kaslik|484/.test(a.getAttribute("data-br") || a.href) ? "kaslik" : /mar|768/.test(a.getAttribute("data-br") || a.href) ? "mar" : "";
+      if (!br) return; a.setAttribute("data-br", br); a.href = "tel:" + D.phones[br].tel;
+      if (/^\s*[\d\s]+$/.test(a.textContent)) a.textContent = D.phones[br].show;
+    });
+    $$(".wa .pop a small").forEach(function (sm) { var br = sm.parentNode.getAttribute("data-wa"); if (D.phones[br]) sm.textContent = D.phones[br].show; });
+  }
+  function rerender() { renderBest(); renderMenu(); renderInhouse(); paintCart(); paintOpen(); paintWa(); paintPhones(); }
   document.addEventListener("opale:lang", rerender);
   applyLang();
   reveals(); intro(); orderPage();
