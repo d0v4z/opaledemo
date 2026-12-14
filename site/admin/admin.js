@@ -8,7 +8,8 @@
   const PK = 'yca-pass-' + C.site;
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const money = n => n == null || n === '' ? '—' : '$' + (+n).toFixed(+n % 1 ? 2 : 0);
+  const CUR = C.cur || 'USD';
+  const money = n => n == null || n === '' ? '—' : C.money ? C.money(n) : '$' + (+n).toFixed(+n % 1 ? 2 : 0);
   const uid = p => (p || 'x') + '-' + Math.random().toString(36).slice(2, 7);
   const slug = s => (String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30) || 'item');
   const imgSrc = s => !s ? '' : /^(https?:|data:)/.test(s) ? s : (C.base || '../') + s;
@@ -195,7 +196,7 @@
       const drawPrice = () => {
         $$('[data-m]', md).forEach(b => b.classList.toggle('on', b.dataset.m === mode));
         const z = $('#pz', md);
-        if (mode === 'one') { z.innerHTML = `<label class="f">Price in USD <small>Leave empty to show “price on WhatsApp”</small><input id="pr" type="number" step="0.25" min="0" inputmode="decimal" value="${p.price ?? ''}"></label>`; }
+        if (mode === 'one') { z.innerHTML = `<label class="f">Price in ${CUR} <small>Leave empty to show “price on WhatsApp”</small><input id="pr" type="number" step="0.25" min="0" inputmode="decimal" value="${p.price ?? ''}"></label>`; }
         else {
           if (!p.opts || !p.opts.length) p.opts = [{ en: '', ar: '', price: p.price }];
           z.innerHTML = `<div class="opts">${p.opts.map((o, i) => `<div class="opt"><input placeholder="Option (English)" data-oe="${i}" value="${esc(o.en)}"><input placeholder="الخيار" dir="rtl" data-oa="${i}" value="${esc(o.ar)}"><input type="number" step="0.25" min="0" placeholder="$" data-op="${i}" value="${o.price ?? ''}"><button type="button" class="btn sm ghost x" data-ox="${i}">✕</button></div>`).join('')}
@@ -246,7 +247,7 @@
       <div id="pk"></div>
       <div class="grid2"><label class="f">Title (English)<input id="te" value="${esc(o.title.en)}" placeholder="2 crêpes for $10"></label><label class="f">Title (Arabic)<input id="ta" dir="rtl" value="${esc(o.title.ar)}"></label></div>
       <div class="grid2"><label class="f">Details (English)<textarea id="xe" placeholder="Any 2 classic crêpes, every Monday.">${esc(o.text.en)}</textarea></label><label class="f">Details (Arabic)<textarea id="xa" dir="rtl">${esc(o.text.ar)}</textarea></label></div>
-      <div class="grid2"><label class="f">Offer price (USD) <small>optional</small><input id="op" type="number" step="0.25" min="0" value="${o.price ?? ''}"></label><label class="f">Old price (USD) <small>optional, shown crossed out</small><input id="oo" type="number" step="0.25" min="0" value="${o.old ?? ''}"></label></div>
+      <div class="grid2"><label class="f">Offer price (${CUR}) <small>optional</small><input id="op" type="number" step="0.25" min="0" value="${o.price ?? ''}"></label><label class="f">Old price (${CUR}) <small>optional, shown crossed out</small><input id="oo" type="number" step="0.25" min="0" value="${o.old ?? ''}"></label></div>
       <div class="grid2"><label class="f">Ends on <small>optional, it turns off by itself</small><input id="oe" type="date" value="${esc(o.ends || '')}"></label>
         <label class="f">Linked product <small>optional, adds an “Add” button</small><select id="oi"><option value="">None (order on WhatsApp)</option>${D.menu.filter(p => !p.opts).map(p => `<option value="${esc(p.id)}" ${o.item === p.id ? 'selected' : ''}>${esc(p.name.en)}</option>`).join('')}</select></label></div>
       <div class="card" style="padding:4px 14px"><div class="tg"><div><b>Offer is on</b><small>Show it on the website now</small></div>${sw('oa', o.active)}</div></div>
@@ -295,7 +296,7 @@
       <div class="card sec"><div class="tg" style="padding:0"><div><h4>Closed today</h4><small class="mute">Turn on when you’re closed. The site shows your message.</small></div>${sw('cl', I.closed.on)}</div>
         <div class="grid2"><input id="cle" value="${esc(I.closed.en)}" placeholder="English"><input id="cla" dir="rtl" value="${esc(I.closed.ar)}" placeholder="عربي"></div></div>
       <div class="card sec"><h4>Delivery</h4>
-        ${'deliveryFee' in I ? `<label class="f">Delivery fee (USD) <small>leave empty if it depends on the area</small><input id="df" type="number" step="0.25" min="0" value="${I.deliveryFee ?? ''}"></label>` : ''}
+        ${'deliveryFee' in I ? `<label class="f">Delivery fee (${CUR}) <small>leave empty if it depends on the area</small><input id="df" type="number" step="0.25" min="0" value="${I.deliveryFee ?? ''}"></label>` : ''}
         <label class="f">Delivery note <small>areas, timing, minimum order…</small></label><div class="grid2"><input id="dne" value="${esc(I.delivery.en)}" placeholder="We deliver all over Beirut in 30–45 min"><input id="dna" dir="rtl" value="${esc(I.delivery.ar)}" placeholder="عربي"></div></div>
       ${I.branches && I.branches.some(b => 'phone' in b) ? `<div class="card sec"><h4>Branch phone / WhatsApp</h4>${I.branches.map((b, i) => 'phone' in b ? `<label class="f">${esc(b.name.en)}<input data-bp="${i}" inputmode="tel" value="${esc(b.phone)}"></label>` : '').join('')}<small class="mute">Used for the call buttons and WhatsApp orders of each branch.</small></div>` : ''}
       ${I.branches && I.branches.some(b => 'open' in b) ? `<div class="card sec"><h4>Opening hours</h4>${I.branches.map((b, i) => 'open' in b ? `<div class="hours"><b>${esc(b.name.en)}</b>

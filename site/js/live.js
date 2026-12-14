@@ -39,6 +39,12 @@
       if (I.branches) I.branches.forEach(function (b) { var x = SB.branches.find(function (y) { return y.id === b.id; }); if (x) { x.hours.open = +b.open; x.hours.close = +b.close; x.hours.confirmed = true; } });
       SB.closedToday = !!(I.closed && I.closed.on);
     },
+    khawaja: function (d) {
+      var K = window.KH; if (!K) return;
+      if (d.cats) K.cats = d.cats;
+      if (d.menu) K.menu = d.menu.filter(function (p) { return !p.hidden; });
+      if (d.info) K.info = Object.assign({}, K.info, d.info);
+    },
     opale: function (d) {
       var O = window.OPALE; if (!O) return;
       if (d.cats) O.cats = d.cats.map(function (c) { return { id: c.id, en: c.en, ar: c.ar || c.en }; });
@@ -90,10 +96,13 @@
   function lang() { return document.documentElement.lang === 'ar' ? 'ar' : 'en'; }
   function tx(o) { var l = lang(); return (o && (o[l] || o.en)) || ''; }
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function money(n) { return '$' + (+n).toFixed(+n % 1 ? 2 : 0); }
-  function waNum() { return SITE === 'crepedor' ? window.CD.WA : SITE === 'opale' ? window.OPALE.phones.kaslik.wa : window.SB.wa; }
+  function money(n) { return LIVE.money ? LIVE.money(n) : '$' + (+n).toFixed(+n % 1 ? 2 : 0); }
+  function waNum() {
+    if (SITE === 'khawaja') { var d = String(window.KH.info.branches[0].phone).replace(/\D/g, ''); return d.length <= 8 ? '961' + d : d; }
+    return SITE === 'crepedor' ? window.CD.WA : SITE === 'opale' ? window.OPALE.phones.kaslik.wa : window.SB.wa;
+  }
   function itemOk(id) {
-    var list = SITE === 'crepedor' ? window.CD.ITEMS : SITE === 'opale' ? window.OPALE.items : window.SB.menu;
+    var list = SITE === 'crepedor' ? window.CD.ITEMS : SITE === 'opale' ? window.OPALE.items : SITE === 'khawaja' ? window.KH.menu : window.SB.menu;
     var it = list && list.find(function (x) { return x.id === id; });
     return it && !it.soldout && !it.opts;
   }
